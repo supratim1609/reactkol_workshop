@@ -4,9 +4,18 @@ import { Quest } from "../../types/quest";
 interface QuestModalProps {
   quest: Quest | null;
   onClose: () => void;
+  isJoined: boolean;
+  onJoin: (id: string) => void;
+  onLeave: (id: string) => void;
 }
 
-export function QuestModal({ quest, onClose }: QuestModalProps) {
+export function QuestModal({
+  quest,
+  onClose,
+  isJoined,
+  onJoin,
+  onLeave,
+}: QuestModalProps) {
   useEffect(() => {
     if (!quest) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -17,6 +26,11 @@ export function QuestModal({ quest, onClose }: QuestModalProps) {
   }, [quest, onClose]);
 
   if (!quest) return null;
+  const displayedParticipants =
+    isJoined && quest.currentParticipants < quest.maxParticipants
+      ? quest.currentParticipants + 1
+      : quest.currentParticipants;
+  const isFull = displayedParticipants >= quest.maxParticipants;
 
   return (
     <div
@@ -60,10 +74,31 @@ export function QuestModal({ quest, onClose }: QuestModalProps) {
           <div>
             <div className="brand-sub">Capacity</div>
             <div>
-              {quest.currentParticipants} / {quest.maxParticipants} participants
+              {displayedParticipants} / {quest.maxParticipants} participants
             </div>
           </div>
         </div>
+
+        {isJoined ? (
+          <button
+            type="button"
+            className="btn"
+            onClick={() => onLeave(quest.id)}
+            aria-label={`Leave ${quest.title}`}
+          >
+            Joined · Leave Quest
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="btn"
+            onClick={() => onJoin(quest.id)}
+            disabled={isFull}
+            aria-label={`Join ${quest.title}`}
+          >
+            {isFull ? "Quest Full" : "Join Quest"}
+          </button>
+        )}
       </div>
     </div>
   );
