@@ -4,7 +4,19 @@ import { Quest } from "../../types/quest";
 import { QuestCard } from "./QuestCard";
 import { QuestModal } from "./QuestModal";
 
-export function QuestDashboard() {
+interface QuestDashboardProps {
+  joinedQuestIds: string[];
+  myQuestsOnly: boolean;
+  onJoin: (id: string) => void;
+  onLeave: (id: string) => void;
+}
+
+export function QuestDashboard({
+  joinedQuestIds,
+  myQuestsOnly,
+  onJoin,
+  onLeave,
+}: QuestDashboardProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [activeQuest, setActiveQuest] = useState<Quest | null>(null);
@@ -12,6 +24,7 @@ export function QuestDashboard() {
   const filteredQuests = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return QUESTS.filter((quest) => {
+      if (myQuestsOnly && !joinedQuestIds.includes(quest.id)) return false;
       const matchesCat =
         selectedCategory === "All" || quest.category === selectedCategory;
       if (!matchesCat) return false;
@@ -23,13 +36,15 @@ export function QuestDashboard() {
         quest.tags.some((t) => t.toLowerCase().includes(q))
       );
     });
-  }, [searchQuery, selectedCategory]);
+  }, [searchQuery, selectedCategory, myQuestsOnly, joinedQuestIds]);
 
   return (
     <main className="container">
       <section className="hero">
-        <p className="kicker">Campus Challenge Feed · {filteredQuests.length} Quests</p>
-        <h1>Your campus. Your quests. Your progress.</h1>
+        <p className="kicker">
+          {myQuestsOnly ? "My Quests" : "Campus Challenge Feed"} · {filteredQuests.length} Quests
+        </p>
+        <h1>{myQuestsOnly ? "Your joined quests" : "Your campus. Your quests. Your progress."}</h1>
         <p>
           Discover challenges, earn XP, and level up across engineering,
           wellness, and community quests.
@@ -67,13 +82,24 @@ export function QuestDashboard() {
               key={quest.id}
               quest={quest}
               onSelect={setActiveQuest}
+              isJoined={joinedQuestIds.includes(quest.id)}
+              onJoin={onJoin}
+              onLeave={onLeave}
             />
           ))}
         </section>
       ) : (
         <section className="panel" style={{ textAlign: "center" }}>
-          <p className="kicker">No matching quests</p>
-          <h2>Nothing matched your current filters.</h2>
+          <p className="kicker">
+            {myQuestsOnly && joinedQuestIds.length === 0
+              ? "No quests joined"
+              : "No matching quests"}
+          </p>
+          <h2>
+            {myQuestsOnly && joinedQuestIds.length === 0
+              ? "Join a quest to see it here."
+              : "Nothing matched your current filters."}
+          </h2>
           <button
             type="button"
             className="btn"
@@ -87,7 +113,13 @@ export function QuestDashboard() {
         </section>
       )}
 
-      <QuestModal quest={activeQuest} onClose={() => setActiveQuest(null)} />
+      <QuestModal
+        quest={activeQuest}
+        onClose={() => setActiveQuest(null)}
+        isJoined={activeQuest ? joinedQuestIds.includes(activeQuest.id) : false}
+        onJoin={onJoin}
+        onLeave={onLeave}
+      />
     </main>
   );
 }

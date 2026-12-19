@@ -3,13 +3,26 @@ import { Quest } from "../../types/quest";
 interface QuestCardProps {
   quest: Quest;
   onSelect: (quest: Quest) => void;
+  isJoined: boolean;
+  onJoin: (id: string) => void;
+  onLeave: (id: string) => void;
 }
 
-export function QuestCard({ quest, onSelect }: QuestCardProps) {
+export function QuestCard({
+  quest,
+  onSelect,
+  isJoined,
+  onJoin,
+  onLeave,
+}: QuestCardProps) {
+  const displayedParticipants =
+    isJoined && quest.currentParticipants < quest.maxParticipants
+      ? quest.currentParticipants + 1
+      : quest.currentParticipants;
   const pct = Math.round(
-    (quest.currentParticipants / quest.maxParticipants) * 100
+    (displayedParticipants / quest.maxParticipants) * 100
   );
-  const isFull = quest.currentParticipants >= quest.maxParticipants;
+  const isFull = displayedParticipants >= quest.maxParticipants;
 
   return (
     <article className="card">
@@ -26,7 +39,7 @@ export function QuestCard({ quest, onSelect }: QuestCardProps) {
         <div className="card-meta" style={{ marginBottom: "0.35rem" }}>
           <span>{quest.difficulty}</span>
           <span>
-            {quest.currentParticipants}/{quest.maxParticipants} joined
+            {displayedParticipants}/{quest.maxParticipants} joined
             {isFull ? " (Full)" : ""}
           </span>
         </div>
@@ -51,13 +64,35 @@ export function QuestCard({ quest, onSelect }: QuestCardProps) {
 
         <div className="card-footer">
           <span>{quest.organizer}</span>
-          <button
-            type="button"
-            className="btn"
-            onClick={() => onSelect(quest)}
-          >
-            Details →
-          </button>
+          <div style={{ display: "flex", gap: "0.5rem" }}>
+            {isJoined ? (
+              <button
+                type="button"
+                className="btn"
+                onClick={() => onLeave(quest.id)}
+                aria-label={`Leave ${quest.title}`}
+              >
+                Joined · Leave
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="btn"
+                onClick={() => onJoin(quest.id)}
+                disabled={isFull}
+                aria-label={`Join ${quest.title}`}
+              >
+                {isFull ? "Full" : "Join"}
+              </button>
+            )}
+            <button
+              type="button"
+              className="btn"
+              onClick={() => onSelect(quest)}
+            >
+              Details →
+            </button>
+          </div>
         </div>
       </div>
     </article>

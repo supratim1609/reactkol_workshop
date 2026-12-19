@@ -1,4 +1,4 @@
-export type AppTab = "discover" | "leaderboard" | "profile";
+export type AppTab = "discover" | "my-quests" | "leaderboard" | "profile";
 
 interface NavbarProps {
   activeTab: AppTab;
@@ -19,7 +19,7 @@ export function Navbar({ activeTab, onTabChange, xp }: NavbarProps) {
         </div>
 
         <nav className="nav-tabs" aria-label="Primary">
-          {(["discover", "leaderboard", "profile"] as const).map((tab) => (
+          {(["discover", "my-quests", "leaderboard", "profile"] as const).map((tab) => (
             <button
               key={tab}
               type="button"
